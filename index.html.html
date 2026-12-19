@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Trà sữa meo meo</title>
+  <style>
+    :root {
+      --bg-pink: #ffeef4;
+      --bg-cream: #fff8f0;
+      --card: #ffffff;
+      --accent: #ff8fb1;
+      --accent-dark: #e66a90;
+      --brown: #6b4c3b;
+      --brown-light: #9e7b66;
+      --mint: #b8f2e6;
+      --butter: #fff3b0;
+      --shadow: 0 8px 24px rgba(107, 76, 59, 0.12);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--bg-pink), var(--bg-cream));
+      color: var(--brown);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+    }
+    header {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      padding: 10px 16px;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent-dark);
+    }
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .pill {
+      background: var(--bg-cream);
+      border: 2px solid #f4dfd0;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    button.icon-btn {
+      background: var(--mint);
+      border: none;
+      color: var(--brown);
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #8cd6c7;
+      transition: transform 0.1s;
+    }
+    button.icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #8cd6c7; }
+    button.icon-btn.muted { background: #eee; box-shadow: 0 3px 0 #ccc; }
+
+    .game-wrap {
+      width: 100%;
+      max-width: 720px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 620px) {
+      .game-wrap { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      border: 3px solid #fde2e9;
+    }
+    .shop-stage {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      background: linear-gradient(180deg, #e8f8f5 0%, #fff5f7 65%, #f5e1d3 65%, #edd0bc 100%);
+      border-radius: 18px;
+      padding: 12px 8px 6px;
+      min-height: 170px;
+      position: relative;
+      margin-bottom: 10px;
+    }
+    .character {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .order-bubble {
+      background: #fff;
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      text-align: center;
+      margin-bottom: 8px;
+      position: relative;
+    }
+    .order-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .tag {
+      background: var(--bg-pink);
+      color: var(--brown);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid #f7c6d6;
+    }
+    .cup-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 210px;
+      background: #fff9fb;
+      border-radius: 18px;
+      border: 2px dashed #f6c9d7;
+      padding: 10px;
+    }
+    .controls-title {
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin: 8px 0 6px;
+      color: var(--brown-light);
+    }
+    .grid-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .ing-btn {
+      background: #fff;
+      border: 2px solid #f2dce4;
+      border-radius: 14px;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--brown);
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+    .ing-btn:hover { border-color: var(--accent); background: #fff5f8; }
+    .ing-btn:active { transform: scale(0.95); }
+    .ing-btn.selected {
+      background: #ffe3ec;
+      border-color: var(--accent-dark);
+      box-shadow: 0 0 0 2px rgba(255,143,177,0.3);
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn-primary, .btn-secondary {
+      flex: 1;
+      border: none;
+      border-radius: 16px;
+      padding: 11px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 0 var(--accent-dark);
+    }
+    .btn-primary:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--accent-dark); }
+    .btn-secondary {
+      background: var(--butter);
+      color: var(--brown);
+      box-shadow: 0 4px 0 #e6d378;
+    }
+    .btn-secondary:active { transform: translateY(2px); box-shadow: 0 2px 0 #e6d378; }
+    #toast {
+      margin-top: 10px;
+      min-height: 28px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      text-align: center;
+      color: var(--accent-dark);
+    }
+    @keyframes pop {
+      0% { transform: scale(0.92); }
+      60% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .pop { animation: pop 0.25s ease; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">
+      <span>🐾</span>
+      <span>Trà sữa meo meo</span>
+    </div>
+    <div class="stats">
+      <div class="pill">💰 <span id="coins">0</span> xu</div>
+      <div class="pill">🏆 <span id="best">0</span></div>
+      <button id="musicBtn" class="icon-btn muted" title="Bật/Tắt nhạc nền">🎵 Nhạc: TẮT</button>
+    </div>
+  </header>
+
+  <main class="game-wrap">
+    <!-- Left: Shop + Order + Cup -->
+    <section class="panel">
+      <div class="shop-stage">
+        <div class="character" id="baristaWrap">
+          <svg id="catSvg" width="92" height="92" viewBox="0 0 120 120"></svg>
+          <span>Mèo Miu</span>
+        </div>
+        <div class="character" id="custWrap">
+          <svg id="custSvg" width="92" height="92" viewBox="0 0 120 120"></svg>
+          <span id="custName">Thỏ Bông</span>
+        </div>
+      </div>
+
+      <div class="order-bubble">
+        <div id="orderText">Cho mình 1 ly nha!</div>
+        <div class="order-tags" id="orderTags"></div>
+      </div>
+
+      <div class="cup-area">
+        <svg id="cupSvg" width="150" height="190" viewBox="0 0 150 190"></svg>
+        <div id="toast">Chọn nguyên liệu bên cạnh để pha nhé!</div>
+      </div>
+    </section>
+
+    <!-- Right: Ingredients -->
+    <section class="panel">
+      <div class="controls-title">1. Chọn cốt trà</div>
+      <div class="grid-btns" id="teaBtns"></div>
+
+      <div class="controls-title">2. Sữa &amp; Đá</div>
+      <div class="grid-btns" id="baseBtns"></div>
+
+      <div class="controls-title">3. Topping dễ thương</div>
+      <div class="grid-btns" id="toppingBtns"></div>
+
+      <div class="actions">
+        <button class="btn-secondary" id="clearBtn">🔄 Làm lại</button>
+        <button class="btn-primary" id="serveBtn">🛎️ Giao ly!</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const TEAS = [
+      { id: 'hongtra', name: 'Hồng trà', color: '#d99058' },
+      { id: 'matcha',  name: 'Matcha',   color: '#95c989' },
+      { id: 'dau',     name: 'Trà dâu',  color: '#f497b6' },
+      { id: 'khoaimon',name: 'Khoai môn',color: '#c4a7e7' },
+    ];
+    const BASES = [
+      { id: 'sua', name: 'Sữa tươi', icon: '🥛' },
+      { id: 'da',  name: 'Đá viên',  icon: '🧊' },
+    ];
+    const TOPPINGS = [
+      { id: 'tranchau', name: 'Trân châu', icon: '🧋' },
+      { id: 'pudding',  name: 'Pudding',   icon: '🍮' },
+      { id: 'thachdau', name: 'Thạch dâu', icon: '🍓' },
+      { id: 'kemcheese',name: 'Kem cheese',icon: '☁️' },
+    ];
+    const CUSTOMERS = [
+      { id: 'rabbit', name: 'Thỏ Bông',    color: '#ffe4ec', ear: 'long' },
+      { id: 'shiba',  name: 'Cún Shiba',   color: '#f5cfa0', ear: 'point' },
+      { id: 'calico', name: 'Mèo Tam Thể', color: '#fff2e2', ear: 'cat' },
+      { id: 'bear',   name: 'Gấu Nâu',     color: '#d4a373', ear: 'round' },
+      { id: 'panda',  name: 'Gấu Trúc',    color: '#ffffff', ear: 'panda' },
+    ];
+
+    let coins = parseInt(localStorage.getItem('tsmm_coins') || '0', 10);
+    let best = parseInt(localStorage.getItem('tsmm_best') || '0', 10);
+    let currentOrder = null;
+    let currentCup = { tea: null, sua: false, da: false, toppings: new Set() };
+    let mood = 'normal';
+
+    const coinsEl = document.getElementById('coins');
+    const bestEl = document.getElementById('best');
+    const toastEl = document.getElementById('toast');
+    const orderTagsEl = document.getElementById('orderTags');
+    const orderTextEl = document.getElementById('orderText');
+    const custNameEl = document.getElementById('custName');
+
+    coinsEl.textContent = coins;
+    bestEl.textContent = best;
+
+    // Gentle Music Box Web Audio API
+    let audioCtx = null;
+    let musicOn = false;
+    let melodyTimer = null;
+    const notes = [523.25, 587.33, 659.25, 783.99, 659.25, 523.25, 587.33, 440.0, 523.25, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33, 523.25];
+    let noteIdx = 0;
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function playTone(freq, dur = 0.25, vol = 0.06, type = 'sine') {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    }
+    function playSfx(ok) {
+      ensureAudio();
+      if (ok) {
+        playTone(659.25, 0.18, 0.08, 'triangle');
+        setTimeout(() => playTone(880, 0.25, 0.08, 'triangle'), 90);
+      } else {
+        playTone(260, 0.2, 0.08, 'sawtooth');
+        setTimeout(() => playTone(200, 0.25, 0.08, 'sawtooth'), 120);
+      }
+    }
+    document.getElementById('musicBtn').addEventListener('click', (e) => {
+      ensureAudio();
+      musicOn = !musicOn;
+      e.target.textContent = musicOn ? '🎵 Nhạc: BẬT' : '🎵 Nhạc: TẮT';
+      e.target.classList.toggle('muted', !musicOn);
+      if (musicOn) {
+        melodyTimer = setInterval(() => {
+          playTone(notes[noteIdx % notes.length], 0.45, 0.035, 'sine');
+          noteIdx++;
+        }, 480);
+      } else {
+        clearInterval(melodyTimer);
+      }
+    });
+
+    function drawCat(state = 'normal') {
+      const eyes = state === 'happy'
+        ? `<path d="M40 58 Q45 50 50 58" stroke="#5c4033" stroke-width="3" fill="none" stroke-linecap="round"/>
+           <path d="M70 58 Q75 50 80 58" stroke="#5c4033" stroke-width="3" fill="none" stroke-linecap="round"/>`
+        : state === 'sad'
+        ? `<path d="M40 55 L50 61 M50 55 L40 61" stroke="#5c4033" stroke-width="3" stroke-linecap="round"/>
+           <path d="M70 55 L80 61 M80 55 L70 61" stroke="#5c4033" stroke-width="3" stroke-linecap="round"/>`
+        : `<circle cx="45" cy="57" r="4.5" fill="#5c4033"/><circle cx="75" cy="57" r="4.5" fill="#5c4033"/>
+           <circle cx="46.5" cy="55.5" r="1.5" fill="#fff"/><circle cx="76.5" cy="55.5" r="1.5" fill="#fff"/>`;
+      document.getElementById('catSvg').innerHTML = `
+        <polygon points="26,45 36,16 54,36" fill="#f7c89c" stroke="#5c4033" stroke-width="3"/>
+        <polygon points="94,45 84,16 66,36" fill="#f7c89c" stroke="#5c4033" stroke-width="3"/>
+        <polygon points="33,39 38,24 49,36" fill="#ffbfd0"/>
+        <polygon points="87,39 82,24 71,36" fill="#ffbfd0"/>
+        <ellipse cx="60" cy="64" rx="38" ry="33" fill="#f7c89c" stroke="#5c4033" stroke-width="3"/>
+        <ellipse cx="60" cy="98" rx="26" ry="18" fill="#8fd3c8" stroke="#5c4033" stroke-width="3"/>
+        <ellipse cx="36" cy="68" rx="6" ry="4" fill="#ffadc6" opacity="0.7"/>
+        <ellipse cx="84" cy="68" rx="6" ry="4" fill="#ffadc6" opacity="0.7"/>
+        ${eyes}
+        <path d="M56 66 Q60 70 64 66" stroke="#5c4033" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      `;
+    }
+
+    function drawCustomer(c) {
+      let ears = '';
+      if (c.ear === 'long') {
+        ears = `<ellipse cx="42" cy="24" rx="9" ry="22" fill="${c.color}" stroke="#5c4033" stroke-width="3"/>
+                <ellipse cx="78" cy="24" rx="9" ry="22" fill="${c.color}" stroke="#5c4033" stroke-width="3"/>`;
+      } else if (c.ear === 'round' || c.ear === 'panda') {
+        const ec = c.ear === 'panda' ? '#4a4a4a' : c.color;
+        ears = `<circle cx="32" cy="34" r="12" fill="${ec}" stroke="#5c4033" stroke-width="3"/>
+                <circle cx="88" cy="34" r="12" fill="${ec}" stroke="#5c4033" stroke-width="3"/>`;
+      } else {
+        ears = `<polygon points="28,44 38,18 54,36" fill="${c.color}" stroke="#5c4033" stroke-width="3"/>
+                <polygon points="92,44 82,18 66,36" fill="${c.color}" stroke="#5c4033" stroke-width="3"/>`;
+      }
+      const patches = c.ear === 'panda'
+        ? `<ellipse cx="44" cy="58" rx="9" ry="7" fill="#4a4a4a"/><ellipse cx="76" cy="58" rx="9" ry="7" fill="#4a4a4a"/>`
+        : '';
+      document.getElementById('custSvg').innerHTML = `
+        ${ears}
+        <ellipse cx="60" cy="64" rx="35" ry="31" fill="${c.color}" stroke="#5c4033" stroke-width="3"/>
+        ${patches}
+        <circle cx="45" cy="58" r="4" fill="${c.ear==='panda'?'#fff':'#5c4033'}"/>
+        <circle cx="75" cy="58" r="4" fill="${c.ear==='panda'?'#fff':'#5c4033'}"/>
+        <ellipse cx="34" cy="69" rx="6" ry="3.5" fill="#ffadc6" opacity="0.6"/>
+        <ellipse cx="86" cy="69" rx="6" ry="3.5" fill="#ffadc6" opacity="0.6"/>
+        <path d="M55 68 Q60 73 65 68" stroke="#5c4033" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      `;
+    }
+
+    function drawCup() {
+      const teaObj = TEAS.find(t => t.id === currentCup.tea);
+      let layers = '';
+      if (teaObj) {
+        layers += `<polygon points="36,78 114,78 104,168 46,168" fill="${teaObj.color}" />`;
+      }
+      if (currentCup.sua) {
+        layers += `<polygon points="35,70 115,70 112,102 38,102" fill="#fffdf7" opacity="0.88" />`;
+      }
+      if (currentCup.toppings.has('kemcheese')) {
+        layers += `<path d="M33,68 Q55,56 75,64 Q95,55 117,68 L115,82 L35,82 Z" fill="#fff9db" stroke="#e9d8a6" stroke-width="2"/>`;
+      }
+      if (currentCup.da) {
+        layers += `
+          <rect x="52" y="84" width="16" height="16" rx="4" fill="#d8f3ff" opacity="0.85" transform="rotate(-12 60 92)"/>
+          <rect x="78" y="88" width="15" height="15" rx="4" fill="#d8f3ff" opacity="0.85" transform="rotate(15 85 95)"/>
+          <rect x="64" y="106" width="14" height="14" rx="4" fill="#d8f3ff" opacity="0.85" transform="rotate(6 71 113)"/>`;
+      }
+      if (currentCup.toppings.has('tranchau')) {
+        const pearls = [[54,158],[66,158],[78,158],[90,158],[60,147],[73,147],[85,147]];
+        layers += pearls.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#3d281f"/>`).join('');
+      }
+      if (currentCup.toppings.has('pudding')) {
+        layers += `<rect x="54" y="128" width="42" height="14" rx="6" fill="#ffd166" stroke="#d99a26" stroke-width="2"/>`;
+      }
+      if (currentCup.toppings.has('thachdau')) {
+        layers += `
+          <rect x="48" y="114" width="14" height="11" rx="3" fill="#ff758f"/>
+          <rect x="86" y="118" width="14" height="11" rx="3" fill="#ff758f"/>
+          <rect x="67" y="116" width="14" height="11" rx="3" fill="#ff8fab"/>`;
+      }
+      document.getElementById('cupSvg').innerHTML = `
+        <rect x="78" y="8" width="14" height="152" rx="6" fill="#ff8fb1" transform="rotate(10 85 84)" stroke="#5c4033" stroke-width="2.5"/>
+        <defs>
+          <clipPath id="cupClip">
+            <polygon points="34,58 116,58 104,170 46,170"/>
+          </clipPath>
+        </defs>
+        <g clip-path="url(#cupClip)">${layers}</g>
+        <polygon points="34,58 116,58 104,170 46,170" fill="none" stroke="#5c4033" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M30,58 Q75,20 120,58 Z" fill="rgba(255,255,255,0.45)" stroke="#5c4033" stroke-width="3.5"/>
+        <ellipse cx="75" cy="58" rx="45" ry="7" fill="none" stroke="#5c4033" stroke-width="3"/>
+      `;
+    }
+
+    function renderButtons() {
+      const teaWrap = document.getElementById('teaBtns');
+      teaWrap.innerHTML = '';
+      TEAS.forEach(t => {
+        const b = document.createElement('button');
+        b.className = 'ing-btn' + (currentCup.tea === t.id ? ' selected' : '');
+        b.innerHTML = `<span style="width:22px;height:22px;border-radius:50%;background:${t.color};display:inline-block;border:2px solid #5c4033;"></span><span>${t.name}</span>`;
+        b.onclick = () => { currentCup.tea = t.id; ensureAudio(); playTone(520,0.08,0.04,'sine'); renderButtons(); drawCup(); };
+        teaWrap.appendChild(b);
+      });
+
+      const baseWrap = document.getElementById('baseBtns');
+      baseWrap.innerHTML = '';
+      BASES.forEach(item => {
+        const active = currentCup[item.id];
+        const b = document.createElement('button');
+        b.className = 'ing-btn' + (active ? ' selected' : '');
+        b.innerHTML = `<span style="font-size:1.3rem">${item.icon}</span><span>${item.name}</span>`;
+        b.onclick = () => { currentCup[item.id] = !currentCup[item.id]; ensureAudio(); playTone(600,0.08,0.04,'sine'); renderButtons(); drawCup(); };
+        baseWrap.appendChild(b);
+      });
+
+      const topWrap = document.getElementById('toppingBtns');
+      topWrap.innerHTML = '';
+      TOPPINGS.forEach(tp => {
+        const active = currentCup.toppings.has(tp.id);
+        const b = document.createElement('button');
+        b.className = 'ing-btn' + (active ? ' selected' : '');
+        b.innerHTML = `<span style="font-size:1.3rem">${tp.icon}</span><span>${tp.name}</span>`;
+        b.onclick = () => {
+          if (active) currentCup.toppings.delete(tp.id); else currentCup.toppings.add(tp.id);
+          ensureAudio(); playTone(680,0.08,0.04,'sine'); renderButtons(); drawCup();
+        };
+        topWrap.appendChild(b);
+      });
+    }
+
+    function newOrder() {
+      const cust = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+      const tea = TEAS[Math.floor(Math.random() * TEAS.length)];
+      const sua = Math.random() > 0.25;
+      const da = Math.random() > 0.3;
+      const shuffled = [...TOPPINGS].sort(() => Math.random() - 0.5);
+      const count = 1 + Math.floor(Math.random() * 2);
+      const tops = shuffled.slice(0, count);
+
+      currentOrder = { cust, tea, sua, da, tops: new Set(tops.map(t => t.id)) };
+      currentCup = { tea: null, sua: false, da: false, toppings: new Set() };
+      custNameEl.textContent = cust.name;
+      drawCustomer(cust);
+      drawCat('normal');
+      orderTextEl.textContent = `${cust.name} gọi 1 ly:`;
+      orderTagsEl.innerHTML = '';
+      const labels = [tea.name];
+      if (sua) labels.push('Sữa tươi');
+      if (da) labels.push('Đá viên');
+      tops.forEach(t => labels.push(t.name));
+      labels.forEach(l => {
+        const span = document.createElement('span');
+        span.className = 'tag';
+        span.textContent = l;
+        orderTagsEl.appendChild(span);
+      });
+      renderButtons();
+      drawCup();
+    }
+
+    document.getElementById('clearBtn').onclick = () => {
+      currentCup = { tea: null, sua: false, da: false, toppings: new Set() };
+      toastEl.textContent = 'Đã làm sạch ly, pha lại nhé!';
+      renderButtons();
+      drawCup();
+    };
+
+    document.getElementById('serveBtn').onclick = () => {
+      const okTea = currentCup.tea === currentOrder.tea.id;
+      const okSua = currentCup.sua === currentOrder.sua;
+      const okDa  = currentCup.da === currentOrder.da;
+      const okTop = currentCup.toppings.size === currentOrder.tops.size &&
+                    [...currentOrder.tops].every(id => currentCup.toppings.has(id));
+      if (okTea && okSua && okDa && okTop) {
+        coins += 25;
+        if (coins > best) best = coins;
+        localStorage.setItem('tsmm_coins', coins);
+        localStorage.setItem('tsmm_best', best);
+        coinsEl.textContent = coins;
+        bestEl.textContent = best;
+        drawCat('happy');
+        playSfx(true);
+        toastEl.textContent = '🎉 Chuẩn vị meo meo! +25 xu';
+        toastEl.classList.remove('pop'); void toastEl.offsetWidth; toastEl.classList.add('pop');
+        setTimeout(newOrder, 900);
+      } else {
+        drawCat('sad');
+        playSfx(false);
+        toastEl.textContent = '😿 Chưa đúng công thức rồi, kiểm tra lại nha!';
+      }
+    };
+
+    drawCat('normal');
+    newOrder();
+  </script>
+</body>
+</html>
